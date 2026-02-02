@@ -1,0 +1,313 @@
+﻿@page "{id:int}"
+@model WebApplication1.Pages.Funkos.EditModel
+@{
+    ViewData["Title"] = "Editar Funko";
+}
+
+<div class="max-w-5xl mx-auto p-6">
+    <!-- Breadcrumb -->
+    <div class="text-sm breadcrumbs mb-4">
+        <ul>
+            <li><a asp-page="/Index"><i class="bi bi-house-fill"></i> Inicio</a></li>
+            <li><a asp-page="/Funkos/Details" asp-route-id="@Model.Funko.Id"><i class="bi bi-eye-fill"></i> Detalles</a></li>
+            <li><i class="bi bi-pencil-square"></i> Editar</li>
+        </ul>
+    </div>
+
+    <div class="mb-6">
+        <h1 class="text-4xl font-extrabold text-primary mb-2">
+            <i class="bi bi-pencil-square"></i> Editar Funko
+        </h1>
+        <p class="text-base-content/60">Modifica los datos del Funko <strong>@Model.Funko.Nombre</strong></p>
+    </div>
+
+    <div class="flex flex-col md:flex-row gap-4">
+        <!-- Columna de la imagen (pequeña y fija) -->
+        <div class="md:w-48 flex-shrink-0">
+            <div class="card bg-base-200 shadow-md">
+                @if (!string.IsNullOrEmpty(Model.CurrentImage))
+                {
+                    <div class="card-body p-2">
+                        <h3 class="text-xs font-semibold mb-1 flex items-center gap-1">
+                            <i class="bi bi-image-fill text-primary"></i> Imagen Actual
+                        </h3>
+                        <figure class="bg-gradient-to-br from-primary/10 to-secondary/10 p-2 rounded-lg">
+                            <img src="@Model.CurrentImage" 
+                                 alt="@Model.Funko.Nombre"
+                                 class="rounded-lg w-44 h-44 object-cover shadow-md"
+                                 onerror="this.onerror=null; this.src='https://via.placeholder.com/150/667eea/ffffff?text=Funko'" />
+                        </figure>
+                        <div class="text-center mt-1">
+                            <p class="text-[10px] text-base-content/60">Se reemplazará si subes una nueva</p>
+                        </div>
+                    </div>
+                }
+                
+                <!-- Preview de la nueva imagen -->
+                <div id="imagePreview" class="hidden card-body p-2 border-t-2 border-warning">
+                    <h3 class="text-xs font-semibold mb-1 flex items-center gap-1 text-warning">
+                        <i class="bi bi-image-fill"></i> Nueva Imagen
+                    </h3>
+                    <figure class="bg-gradient-to-br from-warning/10 to-warning/5 p-2 rounded-lg">
+                        <img id="preview" src="" alt="Preview" class="rounded-lg w-44 h-44 object-cover shadow-md" />
+                    </figure>
+                    <div class="text-center mt-1">
+                        <button type="button" onclick="clearImagePreview()" class="btn btn-xs btn-ghost gap-1">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna del formulario (ocupa el resto del espacio) -->
+        <div class="flex-1">
+            <div class="card bg-base-200 shadow-md">
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-error mb-4" role="alert"></div>
+
+                        <!-- Grid de campos -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Nombre -->
+                            <div class="form-control md:col-span-2">
+                                <label asp-for="Funko.Nombre" class="label">
+                                    <span class="label-text font-semibold text-base">
+                                        <i class="bi bi-tag-fill"></i> Nombre del Funko
+                                    </span>
+                                </label>
+                                <input asp-for="Funko.Nombre" class="input input-bordered w-full" placeholder="Ej: Goku Super Saiyan" />
+                                <span asp-validation-for="Funko.Nombre" class="text-error text-sm mt-1"></span>
+                            </div>
+
+                            <!-- Precio -->
+                            <div class="form-control">
+                                <label asp-for="Funko.Precio" class="label">
+                                    <span class="label-text font-semibold text-base">
+                                        <i class="bi bi-currency-euro"></i> Precio
+                                    </span>
+                                </label>
+                                <input asp-for="Funko.Precio" class="input input-bordered w-full" placeholder="15.99" step="0.01" />
+                                <span asp-validation-for="Funko.Precio" class="text-error text-sm mt-1"></span>
+                            </div>
+
+                            <!-- Categoría -->
+                            <div class="form-control">
+                                <label asp-for="Funko.Categoria" class="label">
+                                    <span class="label-text font-semibold text-base">
+                                        <i class="bi bi-folder-fill"></i> Categoría
+                                    </span>
+                                </label>
+                                <select asp-for="Funko.Categoria" class="select select-bordered w-full">
+                                    <option value="">Selecciona una categoría</option>
+                                    <option value="ANIME">ANIME</option>
+                                    <option value="VIDEOJUEGOS">VIDEOJUEGOS</option>
+                                    <option value="PELÍCULAS">PELÍCULAS</option>
+                                    <option value="SERIES">SERIES</option>
+                                </select>
+                                <span asp-validation-for="Funko.Categoria" class="text-error text-sm mt-1"></span>
+                            </div>
+                        </div>
+
+                        <div class="divider my-4"></div>
+
+                        <!-- Nueva Imagen (opcional) -->
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text font-semibold text-base">
+                                    <i class="bi bi-image-fill"></i> Cambiar Imagen (opcional)
+                                </span>
+                            </label>
+                            <input type="file" 
+                                   id="imageFileInput"
+                                   name="ImageFile" 
+                                   accept="image/*" 
+                                   class="file-input file-input-bordered file-input-warning w-full"
+                                   onchange="previewImage(event)" />
+                            <label class="label">
+                                <span class="label-text-alt text-base-content/60">
+                                    <i class="bi bi-info-circle"></i> Si no seleccionas una imagen, se mantendrá la actual
+                                </span>
+                            </label>
+                            <label class="label">
+                                <span class="label-text-alt text-base-content/60">
+                                    Formatos: JPG, PNG, GIF, WEBP (máx. 5MB)
+                                </span>
+                            </label>
+                        </div>
+
+                        <!-- Botones -->
+                        <div class="card-actions justify-end gap-2 mt-6">
+                            <a asp-page="/Funkos/Details" asp-route-id="@Model.Funko.Id" class="btn btn-ghost">
+                                <i class="bi bi-x-lg"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-warning text-white">
+                                <i class="bi bi-save-fill"></i> Guardar Cambios
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección de peligro - debajo del formulario -->
+    <div class="mt-6">
+        <div class="card bg-error/10 border-2 border-error shadow-md">
+            <div class="card-body p-4">
+                <h2 class="card-title text-error text-lg">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    Zona de Peligro
+                </h2>
+                <p class="text-sm text-base-content/70 mb-3">
+                    Las siguientes acciones son irreversibles. Por favor, procede con precaución.
+                </p>
+                <div class="card-actions justify-start">
+                    <button type="button" 
+                            onclick="openDeleteModal('@Model.Funko.Id', '@Model.Funko.Nombre')"
+                            class="btn btn-sm btn-error btn-outline hover:scale-105 transition-transform">
+                        <i class="bi bi-trash-fill"></i> Eliminar este Funko
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmación de eliminación -->
+<dialog id="deleteModal" class="modal modal-bottom sm:modal-middle">
+    <div class="modal-box max-w-md bg-gradient-to-br from-error to-warning text-white shadow-2xl border-4 border-white/20 relative overflow-hidden">
+        <div class="absolute inset-0 bg-black/10 backdrop-blur-sm"></div>
+        
+        <div class="relative z-10">
+            <div class="flex justify-center mb-6">
+                <div class="bg-white/20 p-6 rounded-full animate-pulse">
+                    <i class="bi bi-exclamation-triangle-fill text-6xl text-white drop-shadow-2xl"></i>
+                </div>
+            </div>
+            
+            <h3 class="font-extrabold text-3xl mb-4 text-center text-white drop-shadow-lg">
+                ¡Advertencia!
+            </h3>
+            
+            <div class="bg-black/30 rounded-xl p-6 mb-6 backdrop-blur-sm border-2 border-white/30">
+                <p class="text-lg text-center leading-relaxed">
+                    ¿Estás seguro que quieres eliminar el Funko
+                </p>
+                <p class="text-2xl font-black text-center mt-3 mb-3 text-white drop-shadow-lg" id="funkoNameToDelete"></p>
+                <p class="text-center text-sm opacity-90 mt-4">
+                    <i class="bi bi-info-circle-fill"></i> Esta acción es <span class="font-bold underline">irreversible</span>
+                </p>
+            </div>
+            
+            <div class="flex gap-3 justify-center">
+                <form method="post" asp-page-handler="Delete" class="contents">
+                    <input type="hidden" name="id" id="funkoIdToDelete" />
+                    
+                    <button type="button" 
+                            onclick="closeDeleteModal()" 
+                            class="btn btn-lg bg-white/90 hover:bg-white text-error border-2 border-white shadow-xl hover:scale-105 transition-all">
+                        <i class="bi bi-x-circle-fill text-xl"></i> 
+                        <span class="font-bold">Cancelar</span>
+                    </button>
+                    
+                    <button type="submit" 
+                            class="btn btn-lg bg-black/50 hover:bg-black/70 text-white border-2 border-white/50 shadow-xl hover:scale-105 transition-all">
+                        <i class="bi bi-trash3-fill text-xl"></i> 
+                        <span class="font-bold">Eliminar</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-16 -mt-16"></div>
+        <div class="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full -ml-12 -mb-12"></div>
+    </div>
+    
+    <form method="dialog" class="modal-backdrop bg-black/60 backdrop-blur-sm">
+        <button onclick="closeDeleteModal()">close</button>
+    </form>
+</dialog>
+
+@section Scripts {
+    <script>
+        function previewImage(event) {
+            const preview = document.getElementById('preview');
+            const previewContainer = document.getElementById('imagePreview');
+            const file = event.target.files[0];
+            
+            if (file) {
+                // Validar tamaño del archivo (5MB)
+                if (file.size > 5242880) {
+                    alert('La imagen no puede superar los 5MB');
+                    event.target.value = '';
+                    previewContainer.classList.add('hidden');
+                    return;
+                }
+                
+                // Validar tipo de archivo
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+                if (!validTypes.includes(file.type)) {
+                    alert('Solo se permiten imágenes JPG, PNG, GIF o WEBP');
+                    event.target.value = '';
+                    previewContainer.classList.add('hidden');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    previewContainer.classList.remove('hidden');
+                    
+                    // Agregar animación
+                    previewContainer.style.opacity = '0';
+                    setTimeout(() => {
+                        previewContainer.style.transition = 'opacity 0.3s ease-in';
+                        previewContainer.style.opacity = '1';
+                    }, 10);
+                }
+                reader.readAsDataURL(file);
+            } else {
+                previewContainer.classList.add('hidden');
+            }
+        }
+        
+        function clearImagePreview() {
+            const previewContainer = document.getElementById('imagePreview');
+            const fileInput = document.getElementById('imageFileInput');
+            
+            fileInput.value = '';
+            previewContainer.classList.add('hidden');
+        }
+        
+        function openDeleteModal(funkoId, funkoName) {
+            document.getElementById('funkoIdToDelete').value = funkoId;
+            document.getElementById('funkoNameToDelete').textContent = funkoName;
+            
+            const modal = document.getElementById('deleteModal');
+            modal.showModal();
+            
+            setTimeout(() => {
+                modal.querySelector('.modal-box').classList.add('animate-bounce');
+                setTimeout(() => {
+                    modal.querySelector('.modal-box').classList.remove('animate-bounce');
+                }, 500);
+            }, 100);
+        }
+        
+        function closeDeleteModal() {
+            const modal = document.getElementById('deleteModal');
+            const modalBox = modal.querySelector('.modal-box');
+            
+            modalBox.style.transition = 'all 0.3s ease-out';
+            modalBox.style.transform = 'scale(0.8)';
+            modalBox.style.opacity = '0';
+            
+            setTimeout(() => {
+                modal.close();
+                modalBox.style.transform = '';
+                modalBox.style.opacity = '';
+            }, 300);
+        }
+    </script>
+}

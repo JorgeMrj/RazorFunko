@@ -1,0 +1,249 @@
+﻿@page "{id:int}"
+@model WebApplication1.Pages.Funkos.DetailsModel
+@{
+    ViewData["Title"] = "Detalles del Funko";
+}
+
+<div class="max-w-4xl mx-auto p-6">
+    <!-- Breadcrumb -->
+    <div class="text-sm breadcrumbs mb-4">
+        <ul>
+            <li><a asp-page="/Index"><i class="bi bi-house-fill"></i> Inicio</a></li>
+            <li><i class="bi bi-eye-fill"></i> Detalles</li>
+        </ul>
+    </div>
+
+    @if (Model.ErrorMessage != null)
+    {
+        <div class="alert alert-error shadow-lg mb-6">
+            <i class="bi bi-exclamation-triangle-fill text-2xl"></i>
+            <span>@Model.ErrorMessage</span>
+        </div>
+    }
+    
+    @if (Model.Funko != null)
+    {
+        <div class="mb-6">
+            <h1 class="text-4xl font-extrabold text-primary mb-2">
+                <i class="bi bi-box-seam"></i> @Model.Funko.Nombre
+            </h1>
+            <p class="text-base-content/60">Información detallada del Funko</p>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-4">
+            <!-- Columna de la imagen (pequeña y fija) -->
+            <div class="md:w-48 flex-shrink-0">
+                <div class="card bg-base-200 shadow-md">
+                    <figure class="p-2 bg-gradient-to-br from-primary/10 to-secondary/10">
+                        <img src="@Model.Funko.Imagen" 
+                             alt="@Model.Funko.Nombre"
+                             class="rounded-lg w-44 h-44 object-cover hover:scale-105 transition-transform duration-300"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/150/667eea/ffffff?text=Funko'" />
+                    </figure>
+                    <div class="card-body p-2 text-center">
+                        <span class="badge badge-primary badge-sm">@Model.Funko.Categoria</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna de información (ocupa el resto del espacio) -->
+            <div class="flex-1 space-y-3">
+                <!-- Card de información básica -->
+                <div class="card bg-base-200 shadow-lg">
+                    <div class="card-body p-4">
+                        <h2 class="card-title text-xl mb-3">
+                            <i class="bi bi-info-circle-fill text-info"></i>
+                            Información Básica
+                        </h2>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <!-- ID -->
+                            <div class="flex items-center gap-2 p-3 bg-base-100 rounded-lg hover:shadow-md transition-shadow">
+                                <div class="text-primary text-2xl">
+                                    <i class="bi bi-hash"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="text-[10px] text-base-content/60 font-semibold uppercase">ID</div>
+                                    <div class="font-mono font-bold text-lg">@Model.Funko.Id</div>
+                                </div>
+                            </div>
+
+                            <!-- Nombre -->
+                            <div class="flex items-center gap-2 p-3 bg-base-100 rounded-lg hover:shadow-md transition-shadow">
+                                <div class="text-secondary text-2xl">
+                                    <i class="bi bi-tag-fill"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="text-[10px] text-base-content/60 font-semibold uppercase">Nombre</div>
+                                    <div class="font-bold text-base">@Model.Funko.Nombre</div>
+                                </div>
+                            </div>
+
+                            <!-- Categoría -->
+                            <div class="flex items-center gap-2 p-3 bg-base-100 rounded-lg hover:shadow-md transition-shadow">
+                                <div class="text-accent text-2xl">
+                                    <i class="bi bi-folder-fill"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="text-[10px] text-base-content/60 font-semibold uppercase">Categoría</div>
+                                    <div>
+                                        <span class="badge badge-accent">@Model.Funko.Categoria</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Precio -->
+                            <div class="flex items-center gap-2 p-3 bg-gradient-to-br from-success/20 to-success/5 rounded-lg border-2 border-success/30 hover:shadow-md transition-shadow">
+                                <div class="text-success text-3xl">
+                                    <i class="bi bi-currency-euro"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="text-[10px] text-base-content/60 font-semibold uppercase">Precio</div>
+                                    <div class="font-black text-2xl text-success">@Model.Funko.Precio.ToString("C")</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card de acciones -->
+                <div class="card bg-base-200 shadow-lg">
+                    <div class="card-body p-4">
+                        <h2 class="card-title text-base mb-2">
+                            <i class="bi bi-gear-fill"></i>
+                            Acciones Rápidas
+                        </h2>
+                        
+                        <div class="grid grid-cols-2 gap-2">
+                            <a asp-page="/Funkos/Edit" asp-route-id="@Model.Funko.Id" 
+                               class="btn btn-sm btn-warning text-white hover:scale-105 transition-transform">
+                                <i class="bi bi-pencil-square"></i> Editar
+                            </a>
+                            
+                            <button type="button" 
+                                    onclick="openDeleteModal('@Model.Funko.Id', '@Model.Funko.Nombre')"
+                                    class="btn btn-sm btn-error hover:scale-105 transition-transform">
+                                <i class="bi bi-trash-fill"></i> Eliminar
+                            </button>
+                        </div>
+                        
+                        <div class="divider my-1"></div>
+                        
+                        <a asp-page="/Index" class="btn btn-sm btn-ghost w-full">
+                            <i class="bi bi-arrow-left"></i> Volver al catálogo
+                        </a>
+                    </div>
+                </div>
+                <!-- Card de estadísticas o información adicional -->
+                <div class="card bg-gradient-to-br from-primary/10 to-secondary/10 shadow-lg border-2 border-primary/20">
+                    <div class="card-body p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="text-xs text-base-content/60 font-semibold uppercase mb-1">Estado del Producto</div>
+                                <div class="flex items-center gap-2">
+                                    <div class="badge badge-sm badge-success gap-2">
+                                        <div class="w-2 h-2 rounded-full bg-success-content animate-pulse"></div>
+                                        Disponible
+                                    </div>
+                                </div>
+                                <p class="text-[10px] text-base-content/50 mt-2">En stock y listo para enviar</p>
+                            </div>
+                            <div class="text-primary text-4xl opacity-30">
+                                <i class="bi bi-check-circle-fill"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Modal de confirmación de eliminación -->
+<dialog id="deleteModal" class="modal modal-bottom sm:modal-middle">
+    <div class="modal-box max-w-md bg-gradient-to-br from-error to-warning text-white shadow-2xl border-4 border-white/20 relative overflow-hidden">
+        <div class="absolute inset-0 bg-black/10 backdrop-blur-sm"></div>
+        
+        <div class="relative z-10">
+            <div class="flex justify-center mb-6">
+                <div class="bg-white/20 p-6 rounded-full animate-pulse">
+                    <i class="bi bi-exclamation-triangle-fill text-6xl text-white drop-shadow-2xl"></i>
+                </div>
+            </div>
+            
+            <h3 class="font-extrabold text-3xl mb-4 text-center text-white drop-shadow-lg">
+                ¡Advertencia!
+            </h3>
+            
+            <div class="bg-black/30 rounded-xl p-6 mb-6 backdrop-blur-sm border-2 border-white/30">
+                <p class="text-lg text-center leading-relaxed">
+                    ¿Estás seguro que quieres eliminar el Funko
+                </p>
+                <p class="text-2xl font-black text-center mt-3 mb-3 text-white drop-shadow-lg" id="funkoNameToDelete"></p>
+                <p class="text-center text-sm opacity-90 mt-4">
+                    <i class="bi bi-info-circle-fill"></i> Esta acción es <span class="font-bold underline">irreversible</span>
+                </p>
+            </div>
+            
+            <div class="flex gap-3 justify-center">
+                <form method="post" asp-page-handler="Delete" class="contents">
+                    <input type="hidden" name="id" id="funkoIdToDelete" />
+                    
+                    <button type="button" 
+                            onclick="closeDeleteModal()" 
+                            class="btn btn-lg bg-white/90 hover:bg-white text-error border-2 border-white shadow-xl hover:scale-105 transition-all">
+                        <i class="bi bi-x-circle-fill text-xl"></i> 
+                        <span class="font-bold">Cancelar</span>
+                    </button>
+                    
+                    <button type="submit" 
+                            class="btn btn-lg bg-black/50 hover:bg-black/70 text-white border-2 border-white/50 shadow-xl hover:scale-105 transition-all">
+                        <i class="bi bi-trash3-fill text-xl"></i> 
+                        <span class="font-bold">Eliminar</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-16 -mt-16"></div>
+        <div class="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full -ml-12 -mb-12"></div>
+    </div>
+    
+    <form method="dialog" class="modal-backdrop bg-black/60 backdrop-blur-sm">
+        <button onclick="closeDeleteModal()">close</button>
+    </form>
+</dialog>
+
+@section Scripts {
+    <script>
+        function openDeleteModal(funkoId, funkoName) {
+            document.getElementById('funkoIdToDelete').value = funkoId;
+            document.getElementById('funkoNameToDelete').textContent = funkoName;
+            
+            const modal = document.getElementById('deleteModal');
+            modal.showModal();
+            
+            setTimeout(() => {
+                modal.querySelector('.modal-box').classList.add('animate-bounce');
+                setTimeout(() => {
+                    modal.querySelector('.modal-box').classList.remove('animate-bounce');
+                }, 500);
+            }, 100);
+        }
+        
+        function closeDeleteModal() {
+            const modal = document.getElementById('deleteModal');
+            const modalBox = modal.querySelector('.modal-box');
+            
+            modalBox.style.transition = 'all 0.3s ease-out';
+            modalBox.style.transform = 'scale(0.8)';
+            modalBox.style.opacity = '0';
+            
+            setTimeout(() => {
+                modal.close();
+                modalBox.style.transform = '';
+                modalBox.style.opacity = '';
+            }, 300);
+        }
+    </script>
+}

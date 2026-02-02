@@ -1,0 +1,317 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<div class="max-w-6xl mx-auto p-6">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div id="successAlert" class="alert alert-success shadow-lg mb-6 animate-pulse">
+            <i class="bi bi-check-circle-fill text-2xl"></i>
+            <span>@TempData["SuccessMessage"]</span>
+            <button onclick="closeAlert('successAlert')" class="btn btn-sm btn-ghost btn-circle">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    }
+    
+    @if (TempData["DeleteMessage"] != null)
+    {
+        <div id="deleteAlert" class="alert alert-warning shadow-lg mb-6 animate-pulse">
+            <i class="bi bi-trash-fill text-2xl"></i>
+            <span>@TempData["DeleteMessage"]</span>
+            <button onclick="closeAlert('deleteAlert')" class="btn btn-sm btn-ghost btn-circle">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    }
+    
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div id="errorAlert" class="alert alert-error shadow-lg mb-6 animate-pulse">
+            <i class="bi bi-exclamation-triangle-fill text-2xl"></i>
+            <span>@TempData["ErrorMessage"]</span>
+            <button onclick="closeAlert('errorAlert')" class="btn btn-sm btn-ghost btn-circle">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    }
+    
+    <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+        <div>
+            <h1 class="text-4xl font-extrabold text-primary mb-2">Catálogo de Funkos</h1>
+            <p class="text-base-content/60">Gestiona tu colección de figuras coleccionables</p>
+        </div>
+        <a asp-page="/Funkos/Create" class="btn btn-primary shadow-lg">
+            <i class="bi bi-plus-lg"></i> Nuevo Funko
+        </a>
+    </div>
+
+    <div class="card bg-base-200 shadow-sm mb-6">
+        <div class="card-body p-4">
+            <form method="get" class="flex flex-wrap gap-2">
+                <div class="form-control flex-1 min-w-[200px]">
+                    <div class="join w-full border border-base-300 rounded-lg">
+                        <input type="text" asp-for="Nombre" placeholder="Buscar por nombre..." 
+                               class="input join-item w-full focus:outline-none" />
+                        <button class="btn btn-primary join-item" type="submit">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Nombre))
+                {
+                    <a asp-page="./Index" class="btn btn-ghost border-base-300">Limpiar</a>
+                }
+            </form>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto bg-base-100 rounded-xl shadow-xl border border-base-200">
+        <table class="table table-zebra w-full">
+            <thead class="bg-base-300/50">
+                <tr class="text-base-content/70">
+                    <th class="bg-transparent">Imagen</th>
+                    <th class="bg-transparent">Detalles</th>
+                    <th class="bg-transparent text-right">Precio</th>
+                    <th class="bg-transparent text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Funkos.Any())
+                {
+                    @foreach (var item in Model.Funkos)
+                    {
+                        <tr class="hover">
+                            <td>
+                                <div class="avatar">
+                                    <div class="mask mask-squircle w-12 h-12 shadow-md">
+                                        <img src="@item.Imagen" 
+                                             alt="@item.Nombre"
+                                             loading="lazy"
+                                             onerror="this.onerror=null; this.src='https://via.placeholder.com/150/667eea/ffffff?text=@Uri.EscapeDataString(item.Nombre.Substring(0, 1))'" />
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="font-bold">@item.Nombre</div>
+                                <div class="badge badge-outline badge-sm opacity-70">@item.Categoria</div>
+                            </td>
+                            <td class="text-right font-mono font-semibold">
+                                @item.Precio.ToString("C")
+                            </td>
+                            <td>
+                                <div class="flex justify-center gap-2">
+                                    <a asp-page="./Funkos/Details" asp-route-id="@item.Id" 
+                                       class="btn btn-square btn-sm btn-info text-white tooltip" data-tip="Ver detalles">
+                                        <i class="bi bi-eye-fill"></i>
+                                    </a>
+
+                                    <a asp-page="./Funkos/Edit" asp-route-id="@item.Id" 
+                                       class="btn btn-square btn-sm btn-warning text-white tooltip" data-tip="Editar">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    <button type="button" 
+                                            onclick="openDeleteModal('@item.Id', '@item.Nombre')"
+                                            class="btn btn-square btn-sm btn-error text-white tooltip" data-tip="Borrar">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="py-12">
+                            <div class="flex flex-col items-center justify-center text-base-content/40">
+                                <i class="bi bi-box-seam text-5xl mb-2"></i>
+                                <p class="text-lg italic">No encontramos Funkos con ese nombre.</p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Paginación -->
+    @if (Model.TotalPages > 1)
+    {
+        <div class="flex justify-center mt-6">
+            <div class="join">
+                @if (Model.CurrentPage > 0)
+                {
+                    <a asp-page="/Index" asp-route-PageNumber="@(Model.CurrentPage - 1)" asp-route-Nombre="@Model.Nombre" 
+                       class="join-item btn btn-sm">
+                        <i class="bi bi-chevron-left"></i> Anterior
+                    </a>
+                }
+                
+                @for (int i = 0; i < Model.TotalPages; i++)
+                {
+                    var pageNumber = i;
+                    if (pageNumber == Model.CurrentPage)
+                    {
+                        <button class="join-item btn btn-sm btn-active">@(pageNumber + 1)</button>
+                    }
+                    else if (pageNumber == 0 || pageNumber == Model.TotalPages - 1 || 
+                             Math.Abs(pageNumber - Model.CurrentPage) <= 2)
+                    {
+                        <a asp-page="/Index" asp-route-PageNumber="@pageNumber" asp-route-Nombre="@Model.Nombre" 
+                           class="join-item btn btn-sm">
+                            @(pageNumber + 1)
+                        </a>
+                    }
+                    else if (Math.Abs(pageNumber - Model.CurrentPage) == 3)
+                    {
+                        <button class="join-item btn btn-sm btn-disabled">...</button>
+                    }
+                }
+                
+                @if (Model.CurrentPage < Model.TotalPages - 1)
+                {
+                    <a asp-page="/Index" asp-route-PageNumber="@(Model.CurrentPage + 1)" asp-route-Nombre="@Model.Nombre" 
+                       class="join-item btn btn-sm">
+                        Siguiente <i class="bi bi-chevron-right"></i>
+                    </a>
+                }
+            </div>
+        </div>
+        
+        <div class="text-center mt-4 text-sm text-base-content/60">
+            Mostrando @Model.Funkos.Count() de @Model.TotalItems funkos (Página @(Model.CurrentPage + 1) de @Model.TotalPages)
+        </div>
+    }
+</div>
+
+<!-- Modal de confirmación de eliminación - Diseño mejorado -->
+<dialog id="deleteModal" class="modal modal-bottom sm:modal-middle">
+    <div class="modal-box max-w-md bg-gradient-to-br from-error to-warning text-white shadow-2xl border-4 border-white/20 relative overflow-hidden">
+        <!-- Efecto de fondo animado -->
+        <div class="absolute inset-0 bg-black/10 backdrop-blur-sm"></div>
+        
+        <!-- Contenido del modal -->
+        <div class="relative z-10">
+            <!-- Icono grande animado -->
+            <div class="flex justify-center mb-6">
+                <div class="bg-white/20 p-6 rounded-full animate-pulse">
+                    <i class="bi bi-exclamation-triangle-fill text-6xl text-white drop-shadow-2xl"></i>
+                </div>
+            </div>
+            
+            <!-- Título -->
+            <h3 class="font-extrabold text-3xl mb-4 text-center text-white drop-shadow-lg">
+                ¡Advertencia!
+            </h3>
+            
+            <!-- Mensaje principal -->
+            <div class="bg-black/30 rounded-xl p-6 mb-6 backdrop-blur-sm border-2 border-white/30">
+                <p class="text-lg text-center leading-relaxed">
+                    ¿Estás seguro que quieres eliminar el Funko
+                </p>
+                <p class="text-2xl font-black text-center mt-3 mb-3 text-white drop-shadow-lg" id="funkoNameToDelete"></p>
+                <p class="text-center text-sm opacity-90 mt-4">
+                    <i class="bi bi-info-circle-fill"></i> Esta acción es <span class="font-bold underline">irreversible</span>
+                </p>
+            </div>
+            
+            <!-- Botones de acción -->
+            <div class="flex gap-3 justify-center">
+                <form method="post" id="deleteForm" class="contents">
+                    <input type="hidden" name="id" id="funkoIdToDelete" />
+                    
+                    <button type="button" 
+                            onclick="closeDeleteModal()" 
+                            class="btn btn-lg bg-white/90 hover:bg-white text-error border-2 border-white shadow-xl hover:scale-105 transition-all">
+                        <i class="bi bi-x-circle-fill text-xl"></i> 
+                        <span class="font-bold">Cancelar</span>
+                    </button>
+                    
+                    <button type="submit" 
+                            class="btn btn-lg bg-black/50 hover:bg-black/70 text-white border-2 border-white/50 shadow-xl hover:scale-105 transition-all">
+                        <i class="bi bi-trash3-fill text-xl"></i> 
+                        <span class="font-bold">Eliminar</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Decoración adicional -->
+        <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-16 -mt-16"></div>
+        <div class="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full -ml-12 -mb-12"></div>
+    </div>
+    
+    <!-- Backdrop con blur -->
+    <form method="dialog" class="modal-backdrop bg-black/60 backdrop-blur-sm">
+        <button onclick="closeDeleteModal()">close</button>
+    </form>
+</dialog>
+
+@section Scripts {
+    <script>
+        // Auto-cerrar alertas después de 5 segundos
+        window.addEventListener('DOMContentLoaded', function() {
+            const alerts = ['successAlert', 'deleteAlert', 'errorAlert'];
+            
+            alerts.forEach(alertId => {
+                const alert = document.getElementById(alertId);
+                if (alert) {
+                    setTimeout(() => {
+                        closeAlert(alertId);
+                    }, 5000);
+                }
+            });
+        });
+        
+        function closeAlert(alertId) {
+            const alert = document.getElementById(alertId);
+            if (alert) {
+                alert.style.transition = 'all 0.3s ease-out';
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateY(-20px)';
+                setTimeout(() => {
+                    alert.remove();
+                }, 300);
+            }
+        }
+        
+        function openDeleteModal(funkoId, funkoName) {
+            document.getElementById('funkoIdToDelete').value = funkoId;
+            document.getElementById('funkoNameToDelete').textContent = funkoName;
+            document.getElementById('deleteForm').action = '?handler=Delete&id=' + funkoId;
+            
+            const modal = document.getElementById('deleteModal');
+            modal.showModal();
+            
+            // Añadir animación de entrada
+            setTimeout(() => {
+                modal.querySelector('.modal-box').classList.add('animate-bounce');
+                setTimeout(() => {
+                    modal.querySelector('.modal-box').classList.remove('animate-bounce');
+                }, 500);
+            }, 100);
+        }
+        
+        function closeDeleteModal() {
+            const modal = document.getElementById('deleteModal');
+            const modalBox = modal.querySelector('.modal-box');
+            
+            // Animación de salida
+            modalBox.style.transition = 'all 0.3s ease-out';
+            modalBox.style.transform = 'scale(0.8)';
+            modalBox.style.opacity = '0';
+            
+            setTimeout(() => {
+                modal.close();
+                // Restaurar estilos
+                modalBox.style.transform = '';
+                modalBox.style.opacity = '';
+            }, 300);
+        }
+    </script>
+}
+
