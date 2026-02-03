@@ -152,26 +152,30 @@
     </div>
 
     <!-- Sección de peligro - debajo del formulario -->
-    <div class="mt-6">
-        <div class="card bg-error/10 border-2 border-error shadow-md">
-            <div class="card-body p-4">
-                <h2 class="card-title text-error text-lg">
-                    <i class="bi bi-exclamation-triangle-fill"></i>
-                    Zona de Peligro
-                </h2>
-                <p class="text-sm text-base-content/70 mb-3">
-                    Las siguientes acciones son irreversibles. Por favor, procede con precaución.
-                </p>
-                <div class="card-actions justify-start">
-                    <button type="button" 
-                            onclick="openDeleteModal('@Model.Funko.Id', '@Model.Funko.Nombre')"
-                            class="btn btn-sm btn-error btn-outline hover:scale-105 transition-transform">
-                        <i class="bi bi-trash-fill"></i> Eliminar este Funko
-                    </button>
+    <!-- Zona de peligro - Solo para Admin -->
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="mt-6">
+            <div class="card bg-error/10 border-2 border-error shadow-md">
+                <div class="card-body p-4">
+                    <h2 class="card-title text-error text-lg">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        Zona de Peligro
+                    </h2>
+                    <p class="text-sm text-base-content/70 mb-3">
+                        Las siguientes acciones son irreversibles. Por favor, procede con precaución.
+                    </p>
+                    <div class="card-actions justify-start">
+                        <button type="button" 
+                                onclick="openDeleteModal('@Model.Funko.Id', '@Model.Funko.Nombre')"
+                                class="btn btn-sm btn-error btn-outline hover:scale-105 transition-transform">
+                            <i class="bi bi-trash-fill"></i> Eliminar este Funko
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
+    }
 </div>
 
 <!-- Modal de confirmación de eliminación -->

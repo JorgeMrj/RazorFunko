@@ -114,20 +114,30 @@
                             Acciones Rápidas
                         </h2>
                         
-                        <div class="grid grid-cols-2 gap-2">
-                            <a asp-page="/Funkos/Edit" asp-route-id="@Model.Funko.Id" 
-                               class="btn btn-sm btn-warning text-white hover:scale-105 transition-transform">
-                                <i class="bi bi-pencil-square"></i> Editar
-                            </a>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <div class="grid grid-cols-2 gap-2">
+                                <a asp-page="/Funkos/Edit" asp-route-id="@Model.Funko.Id" 
+                                   class="btn btn-sm btn-warning text-white hover:scale-105 transition-transform">
+                                    <i class="bi bi-pencil-square"></i> Editar
+                                </a>
+                                
+                                <button type="button" 
+                                        onclick="openDeleteModal('@Model.Funko.Id', '@Model.Funko.Nombre')"
+                                        class="btn btn-sm btn-error hover:scale-105 transition-transform">
+                                    <i class="bi bi-trash-fill"></i> Eliminar
+                                </button>
+                            </div>
                             
-                            <button type="button" 
-                                    onclick="openDeleteModal('@Model.Funko.Id', '@Model.Funko.Nombre')"
-                                    class="btn btn-sm btn-error hover:scale-105 transition-transform">
-                                <i class="bi bi-trash-fill"></i> Eliminar
-                            </button>
-                        </div>
-                        
-                        <div class="divider my-1"></div>
+                            <div class="divider my-1"></div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info alert-sm mb-2">
+                                <i class="bi bi-info-circle-fill"></i>
+                                <span class="text-xs">Solo administradores pueden editar</span>
+                            </div>
+                        }
                         
                         <a asp-page="/Index" class="btn btn-sm btn-ghost w-full">
                             <i class="bi bi-arrow-left"></i> Volver al catálogo

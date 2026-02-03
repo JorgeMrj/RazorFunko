@@ -1,16 +1,19 @@
 ﻿using back.models;
 using back.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace back.DataBase;
 
-public class Context(DbContextOptions options) : DbContext(options)
+public class Context(DbContextOptions<Context> options) : IdentityDbContext<User, IdentityRole<int>, int>(options)
 {
     public DbSet<Funko> Funkos { get; set; } = null!;
     public DbSet<Categoria> Categories { get; set; } = null!;
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder); // Necesario para Identity
         SeedData(modelBuilder); // Llamamos al metodo para poblar la BD
     }
 

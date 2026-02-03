@@ -1,4 +1,4 @@
-﻿using back.Dto;
+﻿﻿using back.Dto;
 using back.service;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -41,6 +41,14 @@ public class DetailsModel : PageModel
 
     public async Task<IActionResult> OnPostDeleteAsync(int id)
     {
+        // Verificar que el usuario es Admin
+        if (!User.IsInRole("Admin"))
+        {
+            _logger.LogWarning("Usuario sin permisos intentó eliminar Funko con id: {Id}", id);
+            TempData["ErrorMessage"] = "No tienes permisos para eliminar Funkos";
+            return RedirectToPage("/AccessDenied");
+        }
+        
         _logger.LogInformation("Intentando eliminar Funko con id: {Id}", id);
         
         var result = await _funkoService.DeleteAsync(id);

@@ -1,11 +1,13 @@
-﻿using back.Dto;
+﻿﻿using back.Dto;
 using back.service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.ComponentModel.DataAnnotations;
 
 namespace WebApplication1.Pages.Funkos;
 
+[Authorize(Roles = "Admin")]
 public class EditModel : PageModel
 {
     private readonly IFunkoService _funkoService;
@@ -188,6 +190,14 @@ public class EditModel : PageModel
 
     public async Task<IActionResult> OnPostDeleteAsync(int id)
     {
+        // Verificar que el usuario es Admin
+        if (!User.IsInRole("Admin"))
+        {
+            _logger.LogWarning("Usuario sin permisos intentó eliminar Funko con id: {Id}", id);
+            TempData["ErrorMessage"] = "No tienes permisos para eliminar Funkos";
+            return RedirectToPage("/AccessDenied");
+        }
+        
         _logger.LogInformation("Intentando eliminar Funko con id: {Id} desde página de edición", id);
         
         var result = await _funkoService.DeleteAsync(id);

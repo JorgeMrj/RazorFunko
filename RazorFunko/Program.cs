@@ -1,6 +1,7 @@
 using back.infrastructure;
 using back.DataBase;
-using Microsoft.EntityFrameworkCore;
+using back.models;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +11,26 @@ builder.Services.AddRazorPages();
 // Agregar la base de datos
 builder.Services.AddDatabase();
 
+// Configurar Identity
+builder.Services.AddIdentity<User, IdentityRole<int>>(options =>
+{
+    options.Password.RequireDigit = false;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequiredLength = 4;
+})
+.AddEntityFrameworkStores<Context>()
+.AddDefaultTokenProviders();
+
+// Configurar cookies de autenticación
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Login";
+    options.AccessDeniedPath = "/AccessDenied";
+    options.LogoutPath = "/Logout";
+});
+
 // Agregar repositorios y servicios
 builder.Services.AddRepositoriesAndServices();
 
@@ -18,11 +39,8 @@ builder.Services.AddMemoryCache();
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
-{
-    var context = scope.ServiceProvider.GetRequiredService<Context>();
-    context.Database.EnsureCreated(); 
-}
+// Inicializar roles y usuarios
+await app.SeedIdentityAsync();
 
 if (!app.Environment.IsDevelopment())
 {
@@ -33,6 +51,8 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseRouting();
+
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

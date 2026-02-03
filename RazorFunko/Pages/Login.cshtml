@@ -1,0 +1,119 @@
+﻿@page
+@model WebApplication1.Pages.LoginModel
+@{
+    ViewData["Title"] = "Iniciar Sesión";
+}
+
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-tr from-primary via-primary-focus to-secondary p-6">
+    <div class="card w-full max-w-md bg-base-100/90 backdrop-blur-md shadow-2xl border border-white/10">
+        
+        <div class="card-body gap-4">
+            <div class="flex flex-col items-center mb-4">
+                <div class="w-20 h-20 bg-primary text-primary-content rounded-2xl flex items-center justify-center shadow-lg mb-4 rotate-3 hover:rotate-0 transition-transform duration-300">
+                    <i class="bi bi-person-circle text-5xl"></i>
+                </div>
+                <h1 class="text-3xl font-black tracking-tight text-base-content">Bienvenido</h1>
+                <p class="text-sm text-base-content/60">Gestiona tu colección de Funkos</p>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage) || TempData["SuccessMessage"] != null)
+            {
+                <div class="animate-in fade-in slide-in-from-top-4 duration-300">
+                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                    {
+                        <div class="alert alert-error shadow-sm py-2">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <span class="text-xs font-medium">@Model.ErrorMessage</span>
+                        </div>
+                    }
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success shadow-sm py-2">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span class="text-xs font-medium">@TempData["SuccessMessage"]</span>
+                        </div>
+                    }
+                </div>
+            }
+
+            <form method="post" class="space-y-4">
+                <div class="form-control">
+                    <label asp-for="Input.Email" class="label px-1">
+                        <span class="label-text font-bold">Email</span>
+                    </label>
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-base-content/40 group-focus-within:text-primary transition-colors">
+                            <i class="bi bi-envelope"></i>
+                        </div>
+                        <input asp-for="Input.Email" 
+                               type="email" 
+                               class="input input-bordered w-full pl-10 focus:input-primary bg-base-200/50" 
+                               placeholder="admin@admin.com"
+                               required />
+                    </div>
+                    <span asp-validation-for="Input.Email" class="text-error text-xs mt-1 px-1"></span>
+                </div>
+
+                <div class="form-control">
+                    <div class="flex justify-between items-center px-1">
+                        <label asp-for="Input.Password" class="label-text font-bold">Contraseña</label>
+                        <a href="#" class="text-xs link link-hover text-primary font-medium">¿Olvidaste tu clave?</a>
+                    </div>
+                    <div class="relative group mt-2">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-base-content/40 group-focus-within:text-primary transition-colors">
+                            <i class="bi bi-lock"></i>
+                        </div>
+                        <input asp-for="Input.Password" 
+                               type="password" 
+                               class="input input-bordered w-full pl-10 focus:input-primary bg-base-200/50" 
+                               placeholder="••••••••" 
+                               required />
+                    </div>
+                    <span asp-validation-for="Input.Password" class="text-error text-xs mt-1 px-1"></span>
+                </div>
+
+                <div class="flex items-center justify-between py-2">
+                    <label class="label cursor-pointer flex gap-3">
+                        <input asp-for="Input.RememberMe" type="checkbox" class="checkbox checkbox-primary checkbox-sm" />
+                        <span class="label-text text-xs">Mantener sesión iniciada</span>
+                    </label>
+                </div>
+
+                <div class="form-control mt-2">
+                    <button type="submit" class="btn btn-primary shadow-lg hover:shadow-primary/30 group">
+                        <span>Entrar</span>
+                        <i class="bi bi-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+            </form>
+
+            <div class="divider text-xs text-base-content/40 uppercase tracking-widest">O</div>
+
+            <a asp-page="/Index" class="btn btn-ghost btn-sm no-animation">
+                <i class="bi bi-house mr-2"></i> Volver a la tienda
+            </a>
+
+            <div class="mt-4 p-4 bg-base-300/30 border border-base-300 rounded-xl relative overflow-hidden group">
+                <div class="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-100 transition-opacity">
+                    <i class="bi bi-shield-lock text-2xl"></i>
+                </div>
+                <h4 class="text-[10px] font-bold uppercase tracking-tighter text-base-content/50 mb-2">Modo Demo</h4>
+                <div class="space-y-1 font-mono text-xs">
+                    <p class="flex justify-between">
+                        <span class="text-base-content/60">User:</span>
+                        <span class="text-primary">admin@admin.com</span>
+                    </p>
+                    <p class="flex justify-between">
+                        <span class="text-base-content/60">Pass:</span>
+                        <span class="text-secondary">Admin123</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -29,6 +29,55 @@
                     <span class="hidden md:inline text-sm">Privacidad</span>
                 </a>
                 
+                @if (User.Identity?.IsAuthenticated ?? false)
+                {
+                    <!-- Usuario autenticado -->
+                    <div class="dropdown dropdown-end">
+                        <label tabindex="0" class="btn btn-ghost btn-sm gap-1 hover:bg-primary-focus px-2">
+                            <i class="bi bi-person-circle text-lg"></i>
+                            <span class="hidden md:inline text-sm">@User.Identity.Name</span>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <span class="badge badge-warning badge-xs">Admin</span>
+                            }
+                        </label>
+                        <ul tabindex="0" class="dropdown-content menu bg-base-200 rounded-box z-50 w-52 p-2 shadow-xl mt-2 border border-primary">
+                            <li class="menu-title px-2 py-1">
+                                <span class="text-primary font-semibold text-xs">
+                                    <i class="bi bi-person"></i> Cuenta
+                                </span>
+                            </li>
+                            <li class="disabled">
+                                <a class="text-xs">
+                                    <i class="bi bi-envelope"></i> @User.Identity.Name
+                                </a>
+                            </li>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="disabled">
+                                    <a class="text-xs">
+                                        <i class="bi bi-shield-check"></i> Rol: Administrador
+                                    </a>
+                                </li>
+                            }
+                            <div class="divider my-1"></div>
+                            <li>
+                                <a asp-page="/Logout" class="hover:bg-error hover:text-error-content text-sm">
+                                    <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <!-- Usuario no autenticado -->
+                    <a asp-page="/Login" class="btn btn-primary btn-sm gap-1 px-2">
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        <span class="hidden md:inline text-sm">Iniciar Sesión</span>
+                    </a>
+                }
+                
                 <!-- Selector de tema compacto -->
                 <div class="dropdown dropdown-end">
                     <label tabindex="0" class="btn btn-ghost btn-sm btn-circle hover:bg-primary-focus">
